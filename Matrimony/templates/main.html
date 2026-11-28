@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17352d">
+    <meta name="description" content="Meet someone who shares your values and your vision for the future.">
+    <title>{% block title %}Bondly | Intentional matches{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/nav.css' %}">
+    <link rel="icon" href="/media/logo (2).png">
+    {% block page_styles %}{% endblock %}
+</head>
+<body>
+    {% include 'nav.html' %}
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <main class="page-content" id="main-content">
+        {% block page_messages %}{% endblock %}
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>

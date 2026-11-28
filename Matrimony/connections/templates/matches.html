@@ -1,0 +1,24 @@
+{% extends 'main.html' %}
+
+
+{% block content %}
+    <h2>Recommended Matches</h2>
+    {% for profile in profiles %}
+        <div>
+            <h3>
+                {{ profile.user.first_name }}
+                {{ profile.user.last_name }}
+            </h3>
+            <p>Religion: {{ profile.religion }}</p>
+            <p>City: {{ profile.city }}</p>
+            <p>Education: {{ profile.education }}</p>
+            <p>Occupation: {{ profile.occupation }}</p>
+            <a href="{% url 'profile_deetail' profile.id %}">View Profile</a>
+        </div><hr>
+    {% empty %}
+        <p>No matching profiles found.</p>
+        <a href="{% url 'partner_preferences' %}">Update Partner Preferences</a>
+    {% endfor %}
+
+
+{% endblock %}

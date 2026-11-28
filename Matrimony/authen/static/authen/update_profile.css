@@ -1,0 +1,10 @@
+.account-page { width:min(100%,700px);margin:0 auto; }
+.account-heading { margin-bottom:2rem;text-align:center; }
+.account-heading p { margin:0; }
+.account-card { padding:clamp(1.5rem,4vw,2.5rem);border:1px solid var(--forest);border-radius:.75rem;background:var(--paper);box-shadow:12px 12px 0 var(--lime); }
+.account-form { display:grid;gap:.55rem; }
+.form-field label { display:block; }
+.form-field input,.form-field select,.form-field textarea { margin:.35rem 0 .15rem; }
+.form-field input[type=file] { padding:.72rem;border-style:dashed; }
+.errorlist { margin:.25rem 0 .5rem;padding:0;color:#9f4b43;font-size:.82rem;list-style:none; }
+.account-form button { width:100%;margin-top:.7rem; }

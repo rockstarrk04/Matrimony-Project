@@ -1,0 +1,14 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}Update matrimonial profile | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<section class="matrimonial-form-page">
+    <header class="browse-heading"><div><span class="section-kicker">Matrimonial profile</span><h1>Refine your story.</h1></div><p>Keep your profile clear, current and true to you.</p></header>
+    <form class="matrimonial-form card-surface" action="" method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <button type="submit">Save changes</button>
+    </form>
+</section>
+{% endblock %}

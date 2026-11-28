@@ -1,0 +1,21 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}Report profile | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<section class="report-page">
+    <header class="browse-heading">
+        <div><span class="section-kicker">Safety</span><h1>Report a profile</h1></div>
+        <p>Tell us what concerns you. Reports are reviewed privately.</p>
+    </header>
+    <p class="report-target">You are reporting <strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong>.</p>
+    <form class="matrimonial-form card-surface" action="" method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <div class="form-actions">
+            <button type="submit">Submit report</button>
+            <a class="button-link button-link-secondary" href="{% url 'profile_deetail' profile.id %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

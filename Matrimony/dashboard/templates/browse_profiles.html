@@ -1,0 +1,62 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}Discover matches | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block page_messages %}{% include 'messages.html' %}{% endblock %}
+{% block content %}
+<section class="browse-page">
+    <header class="browse-heading">
+        <div>
+            <span class="section-kicker">Discover</span>
+            <h1>Find someone who feels familiar.</h1>
+        </div>
+        <p>Explore profiles that share your values and aspirations.</p>
+    </header>
+    <div class="browse-tools">
+        <a class="text-action" href="{% url 'blocked_users' %}">Blocked profiles <span aria-hidden="true">→</span></a>
+    </div>
+    <form class="match-filters" action="" method="GET">
+        <label>Search<input type="text" name="search" value="{{ request.GET.search }}" placeholder="Name"></label>
+        <label>Gender<select name="gender">
+            <option value="">All genders</option>
+            <option value="1" {% if request.GET.gender == "1" %}selected{% endif %}>Male</option>
+            <option value="2" {% if request.GET.gender == "2" %}selected{% endif %}>Female</option>
+        </select></label>
+        <label>Religion<select name="religion">
+            <option value="">All Religions</option>
+            <option value="Hindu">Hindu</option>
+            <option value="Muslim">Muslim</option>
+            <option value="Christian">Christian</option>
+            <option value="Sikh">Sikh</option>
+            <option value="Other">Other</option>
+        </select></label>
+        <label>City<input type="text" name="city" value="{{ request.GET.city }}" placeholder="Enter city"></label>
+        <button type="submit">Search matches</button>
+        <a class="clear-filters" href="{% url 'browse_profiles' %}">Clear all</a>
+    </form>
+
+    <div class="profile-grid browse-profile-grid">
+    {% for profile in profiles %}
+    <article class="match-card">
+        {% if profile.user.proimagemodel and profile.user.proimagemodel.Proimage %}
+            <img class="match-photo" src="{{ profile.user.proimagemodel.Proimage.url }}" alt="{{ profile.user.get_full_name }}" width="120" height="120">
+        {% else %}
+            <div class="match-monogram">{{ profile.user.first_name|first|default:"M" }}{{ profile.user.last_name|first }}</div>
+        {% endif %}
+        <h2>{{ profile.user.first_name }} {{ profile.user.last_name }}</h2>
+        <p class="match-location">{{ profile.city }}, {{ profile.state }}</p>
+        <dl>
+            <div><dt>Religion</dt><dd>{{ profile.religion }}</dd></div>
+            <div><dt>Education</dt><dd>{{ profile.education }}</dd></div>
+            <div><dt>Occupation</dt><dd>{{ profile.occupation }}</dd></div>
+        </dl>
+        <a class="match-action" href="{% url 'profile_deetail' profile.id %}">View profile <span>→</span></a>
+    </article>
+    {% empty %}
+        <p class="empty-results">No profiles match these filters yet.</p>
+    {% endfor %}
+
+    </div>
+
+</section>
+{% endblock %}

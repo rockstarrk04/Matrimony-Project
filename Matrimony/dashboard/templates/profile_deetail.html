@@ -1,0 +1,58 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}{{ profile.user.get_full_name|default:profile.user.username }} | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block page_messages %}{% include 'messages.html' %}{% endblock %}
+{% block content %}
+<section class="profile-detail-page">
+    <a class="detail-back-link" href="{% url 'browse_profiles' %}"><span>←</span> Back to matches</a>
+
+    <article class="profile-detail-layout">
+        <aside class="detail-portrait-panel">
+            {% if profile.user.proimagemodel and profile.user.proimagemodel.Proimage %}
+                <img class="detail-profile-photo" src="{{ profile.user.proimagemodel.Proimage.url }}" alt="{{ profile.user.get_full_name }}">
+            {% else %}
+                <div class="detail-profile-monogram">{{ profile.user.first_name|first|default:"M" }}{{ profile.user.last_name|first }}</div>
+            {% endif %}
+            <div class="detail-portrait-caption">
+                <span class="detail-status-dot"></span>
+                Member profile
+            </div>
+        </aside>
+
+        <div class="detail-profile-content">
+            <header class="detail-profile-heading">
+                <span class="section-kicker">Profile preview</span>
+                <h1>{{ profile.user.first_name|default:profile.user.username }} {{ profile.user.last_name }}</h1>
+            </header>
+
+            <dl class="detail-profile-facts">
+                <div><dt>Gender</dt><dd>{{ profile.user.get_gender_display|default:"Not provided" }}</dd></div>
+                <div><dt>Date of birth</dt><dd>{{ profile.user.date_of_birth|date:"d M Y"|default:"Not provided" }}</dd></div>
+                <div><dt>Religion</dt><dd>{{ profile.religion|default:"Not provided" }}</dd></div>
+                <div><dt>Education</dt><dd>{{ profile.education|default:"Not provided" }}</dd></div>
+                <div><dt>Occupation</dt><dd>{{ profile.occupation|default:"Not provided" }}</dd></div>
+                <div><dt>Annual income</dt><dd>{{ profile.annual_income|default:"Not provided" }}</dd></div>
+                <div><dt>Location</dt><dd>{{ profile.city }}, {{ profile.state }}</dd></div>
+            </dl>
+
+            <section class="detail-profile-about">
+                <h2>About me</h2>
+                <p>{{ profile.about|default:"This member has not added an about section yet." }}</p>
+            </section>
+
+            <div class="detail-actions">
+                <form class="detail-interest-form" action="{% url 'send_interest' profile.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit">Send interest <span aria-hidden="true">→</span></button>
+                </form>
+                <form action="{% url 'block_user' profile.user.id %}" method="POST">
+                    {% csrf_token %}
+                    <button class="button-secondary" type="submit">Block profile</button>
+                </form>
+                <a class="text-action" href="{% url 'report_profile' profile.id %}">Report profile</a>
+            </div>
+        </div>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}Blocked profiles | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block page_messages %}{% include 'messages.html' %}{% endblock %}
+{% block content %}
+<section class="connections-page">
+    <header class="connections-heading">
+        <span class="section-kicker">Account preferences</span>
+        <h1>Blocked profiles</h1>
+        <p>Manage the profiles you have chosen not to see.</p>
+    </header>
+    <div class="connection-list">
+    {% for item in blocked_list %}
+    <article class="connection-card connection-card--compact">
+        <h3>@{{ item.blocked.username }}</h3>
+        <form action="{% url 'unblock_user' item.id %}" method="POST">
+            {% csrf_token %}
+            <button class="button-secondary" type="submit">Unblock</button>
+        </form>
+    </article>
+    {% empty %}
+        <p class="connection-empty">You have not blocked anyone.</p>
+    {% endfor %}
+    </div>
+</section>
+{% endblock %}

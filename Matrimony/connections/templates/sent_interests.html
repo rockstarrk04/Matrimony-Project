@@ -1,0 +1,30 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}Sent interests | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<section class="connections-page">
+    <header class="connections-heading">
+        <span class="section-kicker">Your connections</span>
+        <h1>Sent interests</h1>
+        <p>Keep track of the profiles you have reached out to.</p>
+    </header>
+    <div class="connection-list">
+    {% for interest in interests %}
+        <article class="connection-card">
+            <div class="connection-card-heading">
+            <h3>
+                {{interest.receiver.first_name}}
+                {{interest.receiver.last_name}}
+            </h3>
+            <span class="interest-status">{{ interest.status }}</span>
+            </div>
+            <p class="connection-meta">@{{interest.receiver.username}} <span>Sent {{interest.created_at|date:"j M Y"}}</span></p>
+        </article>
+        {% empty %}
+        <p class="connection-empty">You have not sent any interests yet.</p>
+    {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

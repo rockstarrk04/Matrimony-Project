@@ -1,0 +1,98 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block title %}Your profile | Bondly{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'authen/profile.css' %}">
+{% endblock %}
+{% block page_messages %}{% include 'messages.html' %}{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+    <header class="profile-page-header">
+        <div>
+            <span class="profile-index">Account / 01</span>
+            <h1>My identity</h1>
+        </div>
+        <p>Manage the personal details people see and keep your account secure.</p>
+    </header>
+
+    <article class="identity-layout">
+        <section class="identity-portrait" aria-label="Profile photograph">
+            <div class="portrait-frame">
+                {% if pro_image and pro_image.Proimage %}
+                <img src="{{ pro_image.Proimage.url }}" alt="Profile photo for {{ request.user.username }}">
+                {% else %}
+                <div class="portrait-placeholder">{{ request.user.first_name|first|default:request.user.username|first|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="portrait-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                {% if profile and profile.is_active %}Profile visible{% elif profile %}Profile hidden{% else %}Create match profile{% endif %}
+            </div>
+        </section>
+
+        <section class="identity-content">
+            <div class="identity-heading">
+                <div>
+                    <span class="identity-kicker">Personal profile</span>
+                    <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
+                </div>
+                <a class="profile-edit-button" href="{% url 'update_profile' %}">
+                    Edit <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+
+            <div class="identity-details">
+                <div class="identity-row">
+                    <span class="identity-label">First name</span>
+                    <strong>{{ request.user.first_name|default:"Not provided" }}</strong>
+                </div>
+                <div class="identity-row">
+                    <span class="identity-label">Last name</span>
+                    <strong>{{ request.user.last_name|default:"Not provided" }}</strong>
+                </div>
+                <div class="identity-row">
+                    <span class="identity-label">Username</span>
+                    <strong>@{{ request.user.username }}</strong>
+                </div>
+                <div class="identity-row identity-row-wide">
+                    <span class="identity-label">Email address</span>
+                    <strong>{{ request.user.email|default:"Not provided" }}</strong>
+                </div>
+            </div>
+
+            <div class="profile-menu">
+                <a href="{% url 'update_password' %}">
+                    <span>
+                        <small>Security</small>
+                        Change password
+                    </span>
+                    <b aria-hidden="true">→</b>
+                </a>
+                <a href="{% url 'create_profile' %}">
+                    <span>
+                        <small>Match profile</small>
+                        Matrimonial details
+                    </span>
+                    <b aria-hidden="true">→</b>
+                </a>
+            </div>
+            {% if profile %}
+            <form class="profile-visibility-form" action="{% url 'toggle_profile_visibility' %}" method="post">
+                {% csrf_token %}
+                {% if profile.is_active %}
+                <button class="visibility-button visibility-button--deactivate" type="submit" name="action" value="deactivate">
+                    Hide my profile
+                </button>
+                {% else %}
+                <button class="visibility-button visibility-button--activate" type="submit" name="action" value="activate">
+                    Make profile visible
+                </button>
+                {% endif %}
+            </form>
+            {% endif %}
+        </section>
+    </article>
+</section>
+{% endblock %}

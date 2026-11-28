@@ -1,0 +1,64 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}My space | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+    <header class="dashboard-hero">
+        <div>
+            <span class="section-kicker">Your private space</span>
+            <h1>Good to see you, {{ user.first_name|default:user.username }}.</h1>
+        </div>
+        <a class="primary-action" href="{% url 'browse_profiles' %}">Discover matches <span>→</span></a>
+    </header>
+    <section class="dashboard-stats" aria-label="Your activity">
+        <article class="stat-card">
+            <span class="stat-label">Profiles available</span>
+            <strong>{{ total_profiles }}</strong>
+            <a class="text-action" href="{% url 'browse_profiles' %}">Browse profiles <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Interests received</span>
+            <strong>{{ received_interests }}</strong>
+            <a class="text-action" href="{% url 'received_interests' %}">View received <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Interests sent</span>
+            <strong>{{ sent_interests }}</strong>
+            <a class="text-action" href="{% url 'sent_interests' %}">View sent <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Accepted interests</span>
+            <strong>{{ accepted_interests }}</strong>
+            <span class="stat-caption">Mutual connections</span>
+        </article>
+    </section>
+    {% if profile %}
+    <article class="profile-summary card-surface">
+        <div class="summary-heading">
+            <div>
+                <span class="section-kicker">Matrimonial profile</span>
+                <h2>About you</h2>
+            </div>
+            <a class="text-action" href="{% url 'updateprofile' %}">Edit details</a>
+        </div>
+        <dl class="info-grid">
+            <div><dt>Religion</dt><dd>{{ profile.religion|default:"Not added" }}</dd></div>
+            <div><dt>Education</dt><dd>{{ profile.education|default:"Not added" }}</dd></div>
+            <div><dt>Occupation</dt><dd>{{ profile.occupation|default:"Not added" }}</dd></div>
+            <div><dt>Location</dt><dd>{{ profile.city }}, {{ profile.state }}</dd></div>
+        </dl>
+    </article>
+    {% else %}
+    <article class="complete-profile card-surface">
+        <div class="completion-mark" aria-hidden="true">01</div>
+        <div>
+            <span class="section-kicker">Almost ready</span>
+            <h2>Complete your profile</h2>
+            <p>A complete profile helps people understand your values, interests and future plans.</p>
+        </div>
+        <a class="primary-action" href="{% url 'create_profile' %}">Create profile</a>
+    </article>
+    {% endif %}
+</section>
+{% endblock %}

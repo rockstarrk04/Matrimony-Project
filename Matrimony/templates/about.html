@@ -1,0 +1,54 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}About Bondly | Intentional matches{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<section class="about-page">
+    <header class="about-hero">
+        <span class="section-kicker">The Bondly approach</span>
+        <h1>Make space for a connection that matters.</h1>
+        <p>Bondly helps people meet with intention: share what matters to you, discover thoughtful profiles, and take the next step at your own pace.</p>
+        <a class="primary-action" href="{% if request.user.is_authenticated %}{% url 'browse_profiles' %}{% else %}{% url 'register' %}{% endif %}">
+            {% if request.user.is_authenticated %}Explore profiles{% else %}Create your account{% endif %}
+            <span aria-hidden="true">→</span>
+        </a>
+    </header>
+
+    <section class="about-principles" aria-labelledby="about-principles-title">
+        <div class="about-section-heading">
+            <span class="section-kicker">What we value</span>
+            <h2 id="about-principles-title">A more thoughtful way to meet.</h2>
+        </div>
+        <div class="about-principle-grid">
+            <article class="about-principle">
+                <span class="about-number">01</span>
+                <h3>Start with your story</h3>
+                <p>Build a profile around your background, interests, and the future you hope to share.</p>
+            </article>
+            <article class="about-principle">
+                <span class="about-number">02</span>
+                <h3>Discover with care</h3>
+                <p>Browse profiles and use the details that matter to you to guide your search.</p>
+            </article>
+            <article class="about-principle">
+                <span class="about-number">03</span>
+                <h3>Choose your next step</h3>
+                <p>Send an interest when you are ready, and manage your connections from your own space.</p>
+            </article>
+        </div>
+    </section>
+
+    <aside class="about-safety">
+        <div>
+            <span class="section-kicker">Your comfort comes first</span>
+            <h2>You are in control of your experience.</h2>
+        </div>
+        <p>Keep your profile up to date, choose whether it is visible, and use the block and report tools if an interaction does not feel right.</p>
+        {% if request.user.is_authenticated %}
+        <a class="text-action" href="{% url 'profile' %}">Manage your profile <span aria-hidden="true">→</span></a>
+        {% else %}
+        <a class="text-action" href="{% url 'login' %}">Sign in to manage your profile <span aria-hidden="true">→</span></a>
+        {% endif %}
+    </aside>
+</section>
+{% endblock %}

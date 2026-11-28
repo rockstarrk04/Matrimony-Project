@@ -1,0 +1,41 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}Received interests | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block page_messages %}{% include 'messages.html' %}{% endblock %}
+{% block content %}
+<section class="connections-page">
+    <header class="connections-heading">
+        <span class="section-kicker">Your connections</span>
+        <h1>Received interests</h1>
+        <p>Review the people who would like to get to know you.</p>
+    </header>
+    <div class="connection-list">
+    {% for interest in interests %}
+    <article class="connection-card">
+        <div class="connection-card-heading">
+        <h3>
+            {{interest.sender.first_name}}
+            {{interest.sender.last_name}}
+        </h3>
+        <span class="interest-status">{{ interest.status }}</span>
+        </div>
+        <p class="connection-meta">@{{interest.sender.username}} <span>Received {{interest.created_at|date:"j M Y"}}</span></p>
+        {% if interest.status == 'Pending' %}
+            <form class="connection-actions" action="{% url 'respond_interest' interest.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" name="action" value="Accept">
+                    Accept
+                </button>
+                <button class="button-secondary" type="submit" name="action" value="Reject">
+                    Reject
+                </button>
+            </form>
+        {% endif %}
+    </article>
+    {% empty %}
+    <p class="connection-empty">You have not received any interests yet.</p>
+    {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block title %}Create matrimonial profile | Bondly{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<section class="matrimonial-form-page">
+    <header class="browse-heading"><div><span class="section-kicker">Matrimonial profile</span><h1>Tell your story.</h1></div><p>Add the details that matter to you and the future you imagine.</p></header>
+    <form class="matrimonial-form card-surface" action="" method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <button type="submit">Create profile</button>
+    </form>
+</section>
+{% endblock %}
