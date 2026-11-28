@@ -49,6 +49,7 @@ def profile(request):
     profile = MatrimonialProfile.objects.filter(user=request.user).first()
     return render(request,'profile.html',{'pro_image':pro_image,'profile':profile})
 
+@login_required
 def update_password(request):
     if request.method == 'POST':
         form = PasswordChangeForm(user=request.user,data=request.POST)
@@ -61,6 +62,7 @@ def update_password(request):
     return render(request,'update_password.html',{'form':form})
 
 
+@login_required
 def update_profile(request):
     userdata = request.user
     profiledata = get_object_or_404(ProImage,user=userdata)

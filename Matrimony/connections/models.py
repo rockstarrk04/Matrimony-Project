@@ -1,5 +1,6 @@
 from django.db import models
 from authen.models import CustomUser
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 # Create your models here.
 class Interest(models.Model):
@@ -35,7 +36,7 @@ class Report(models.Model):
     REASON_CHOICES = [
         ('Fake Profile','Fake Profile'),
         ('Inappropriate Content','Inappropriate Content'),
-        ('Harrassment','Harrassment'),
+        ('Harassment','Harassment'),
         ('Suspicious Activity','Suspicious Activity'),
         ('Other','Other',)
     ]
@@ -51,6 +52,15 @@ class Report(models.Model):
     description = models.TextField(blank=True)
     status = models.CharField(max_length=20,choices=STATUS_CHOICES,default='Pending')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('reporter', 'reported_user'),
+                condition=models.Q(status='Pending'),
+                name='unique_pending_profile_report',
+            )
+        ]
 
     def __str__(self):
         return f"{self.reporter} repoted {self.reported_user}"
@@ -71,15 +81,27 @@ class PartnerPreference(models.Model):
         ('Widowed','Widowed'),
         ('Any','Any')
     ]
+    GENDER_ANY = 0
+    GENDER_MALE = 1
+    GENDER_FEMALE = 2
     GENDER_CHOICES = [
-            ('Male', "Male"),
-            ('FEMALE', "Female"),
-            ('Any','Any')
+        (GENDER_ANY, 'Any'),
+        (GENDER_MALE, 'Male'),
+        (GENDER_FEMALE, 'Female'),
     ]
     user = models.OneToOneField(CustomUser,on_delete=models.CASCADE,related_name='partner_preference')
-    min_age = models.PositiveIntegerField(default=18)
-    max_age = models.PositiveIntegerField(default=40)
-    preferred_gender = models.CharField(max_length=10,choices=GENDER_CHOICES,default='Any')
+    min_age = models.PositiveIntegerField(
+        default=18,
+        validators=[MinValueValidator(18), MaxValueValidator(100)],
+    )
+    max_age = models.PositiveIntegerField(
+        default=40,
+        validators=[MinValueValidator(18), MaxValueValidator(100)],
+    )
+    preferred_gender = models.PositiveSmallIntegerField(
+        choices=GENDER_CHOICES,
+        default=GENDER_ANY,
+    )
     religion = models.CharField(max_length=30,choices=RELIGION_CHOICES,default='Any')
     marital_status = models.CharField(max_length=30,choices=MARITAL_STATUS_CHOICES,default='Any')
     city = models.CharField(max_length=100, blank=True)

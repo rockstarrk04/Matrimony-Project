@@ -32,7 +32,7 @@ def browse_profiles(request):
 
     blocked_by_me = BlockedUser.objects.filter(blocker = request.user).values_list('blocked_id',flat=True)
 
-    blocked_me = BlockedUser.objects.filter(blocked = request.user).values_list('blocked_id',flat=True)
+    blocked_me = BlockedUser.objects.filter(blocked = request.user).values_list('blocker_id',flat=True)
 
     profiles = profiles.exclude(user_id__in = blocked_by_me).exclude(user_id__in = blocked_me)
 

@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractUser
 from django.conf import settings
 from datetime import date
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 
 
 def validate_age(value):
@@ -17,7 +18,17 @@ def validate_age(value):
     
 class CustomUser(AbstractUser):
     age = models.PositiveIntegerField(null=True, blank=True)
-    phone_number = models.CharField(max_length=10, blank=True, default="")
+    phone_number = models.CharField(
+        max_length=15,
+        blank=True,
+        default="",
+        validators=[
+            RegexValidator(
+                regex=r"^\+?[0-9]{7,15}$",
+                message="Enter a valid phone number containing 7 to 15 digits.",
+            ),
+        ],
+    )
     date_of_birth = models.DateField(null=True, blank=True, validators=[validate_age])
     GENDER_MALE = 1
     GENDER_FEMALE = 2

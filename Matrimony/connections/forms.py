@@ -50,4 +50,7 @@ class PartnerPreferenceForm(forms.ModelForm):
         if min_age and min_age < 18:
             raise forms.ValidationError('Minimum age must be at least 18.')
 
+        if max_age and max_age > 100:
+            raise forms.ValidationError('Maximum age cannot be greater than 100.')
+
         return cleaned_data

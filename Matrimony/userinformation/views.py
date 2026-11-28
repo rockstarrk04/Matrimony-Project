@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 # Create your views here.
 
+@login_required
 def create_profile(request):
     profile = MatrimonialProfile.objects.filter(user = request.user).first()
     if profile:
@@ -25,8 +26,9 @@ def create_profile(request):
     return render(request,'create_profile.html',{'form':form})
 
 
+@login_required
 def updateprofile(request):
-    profile = MatrimonialProfile.objects.get(user = request.user)
+    profile = get_object_or_404(MatrimonialProfile, user=request.user)
     if request.method == 'POST':
         form = MatrimonialProfileForm(request.POST,instance=profile)
         if form.is_valid():

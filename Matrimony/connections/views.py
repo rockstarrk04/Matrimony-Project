@@ -6,6 +6,7 @@ from .models import *
 from authen.models import CustomUser
 from django.db.models import Q
 from .forms import *
+from django.db import IntegrityError, transaction
 
 # Create your views here.
 @login_required
@@ -14,19 +15,22 @@ def send_interest(request,pk):
         profile = get_object_or_404(MatrimonialProfile, id=pk, is_active=True)
         receiver = profile.user
         if receiver == request.user:
-            messages.error(request,'You cannot send interesr to yourself.')
+            messages.error(request,'You cannot send interest to yourself.')
 
         elif BlockedUser.objects.filter(
             Q(blocker = request.user, blocked = receiver) |
             Q(blocker = receiver, blocked = request.user)).exists():
             messages.error(request,'You cannot send interest to this user')
             
-        elif Interest.objects.filter(sender = request.user,receiver = receiver).exists():
-            messages.warning(request,'You Have already sent Interest.')
-
         else:
-            Interest.objects.create(sender = request.user,receiver=receiver)
-            messages.success(request,'Interest sent Successfully')
+            interest, created = Interest.objects.get_or_create(
+                sender=request.user,
+                receiver=receiver,
+            )
+            if created:
+                messages.success(request, 'Interest sent Successfully')
+            else:
+                messages.warning(request, 'You Have already sent Interest.')
 
         return redirect('profile_deetail',pk=pk)
 
@@ -97,6 +101,7 @@ def block_user(request,pk):
             messages.success(request,'user blocked successfully')
     return redirect('browse_profiles')
 
+@login_required
 def unblock_user(request,pk):
     if request.method == 'POST':
         blocked_user = get_object_or_404(BlockedUser,id=pk,blocker = request.user)
@@ -158,12 +163,19 @@ def report_profile(request, pk):
             report = form.save(commit=False)
             report.reporter = request.user
             report.reported_user = reported_user
-            report.save()
-
-            messages.success(
-                request,
-                'Profile reported successfully.'
-            )
+            try:
+                with transaction.atomic():
+                    report.save()
+            except IntegrityError:
+                messages.warning(
+                    request,
+                    'You already reported this profile.'
+                )
+            else:
+                messages.success(
+                    request,
+                    'Profile reported successfully.'
+                )
 
             return redirect('profile_deetail', pk=pk)
 
@@ -233,7 +245,7 @@ def matches(request):
 
 
     # Preferred gender
-    if preference.preferred_gender != 'Any':
+    if preference.preferred_gender != PartnerPreference.GENDER_ANY:
         profiles = profiles.filter(user__gender=preference.preferred_gender)
 
 

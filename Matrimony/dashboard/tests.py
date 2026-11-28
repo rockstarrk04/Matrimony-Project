@@ -4,6 +4,7 @@ from django.test import Client
 
 from authen.models import CustomUser, ProImage
 from userinformation.models import MatrimonialProfile
+from connections.models import BlockedUser
 
 
 class ProfileVisibilityTests(TestCase):
@@ -77,3 +78,36 @@ class ProfileVisibilityCsrfTests(TestCase):
         )
 
         self.assertEqual(toggle_response.status_code, 302)
+
+
+class ReverseBlockTests(TestCase):
+    def setUp(self):
+        self.viewer = CustomUser.objects.create_user(
+            username='reverse-viewer',
+            password='test-password',
+        )
+        self.blocking_member = CustomUser.objects.create_user(
+            username='blocking-member',
+            password='test-password',
+        )
+        MatrimonialProfile.objects.create(
+            user=self.blocking_member,
+            religion='Hindu',
+            marital_status='Never Married',
+            education='Graduate',
+            occupation='Engineer',
+            city='Chennai',
+            state='Tamil Nadu',
+        )
+        BlockedUser.objects.create(
+            blocker=self.blocking_member,
+            blocked=self.viewer,
+        )
+        self.client.login(username='reverse-viewer', password='test-password')
+
+    def test_profile_is_hidden_from_member_who_was_blocked(self):
+        response = self.client.get(reverse('browse_profiles'))
+        self.assertNotIn(
+            self.blocking_member,
+            [profile.user for profile in response.context['profiles']],
+        )
